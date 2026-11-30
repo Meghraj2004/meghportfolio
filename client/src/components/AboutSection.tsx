@@ -1,103 +1,123 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import ResumeComponent from '../assets/ResumeComponent';
+import { Download, Eye, GraduationCap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import SectionHeader from '@/components/SectionHeader';
+import resumePdf from '@/assets/Megharaj_Dandgavhal_Resume.pdf';
+import {
+  EDUCATION,
+  ENGINEERING_PRINCIPLES,
+  PROFILE,
+} from '@/data/portfolioData';
 
+interface AboutSectionProps {
+  onOpenResume: () => void;
+}
 
-const AboutSection: React.FC = () => {
-  const variants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: {
-        duration: 0.6
-      }
-    }
-  };
-
+const AboutSection: React.FC<AboutSectionProps> = ({ onOpenResume }) => {
   return (
-    <section id="about" className="py-20 bg-background-surface">
-      <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row gap-12">
-          <motion.div 
-            className="md:w-1/2"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={variants}
+    <section id="about" className="py-20 sm:py-24 bg-surface/50 border-b border-border/60">
+      <div className="section-shell">
+        <SectionHeader
+          index="01"
+          eyebrow="About"
+          title="From campus prototypes to production systems"
+          description="Combining real-world engineering velocity at Tekdi Technologies with deep curiosity across full-stack architecture and applied GenAI."
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Bio & Engineering Principles */}
+          <motion.div
+            className="lg:col-span-7 space-y-6"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.4 }}
           >
-            <h2 className="text-3xl font-bold text-white mb-6 relative">
-              <span className="bg-primary-light h-1 w-12 absolute -top-3 left-0"></span>
-              About Me
-            </h2>
-            <p className="text-gray-300 mb-6 leading-relaxed">
-              I am a passionate B.Tech Information Technology student at Walchand Institute of Technology, Solapur, with a strong interest in software development. My goal is to contribute to real-world projects in e-commerce, security systems, and disaster response platforms.
-            </p>
-            <p className="text-gray-300 mb-6 leading-relaxed">
-              I'm dedicated to developing innovative solutions that make a difference in people's lives. With hands-on experience in web development and a solid foundation in various programming languages and frameworks, I aim to create impactful technology that solves real problems.
-            </p>
-            
-            <div className="bg-background-card rounded-xl p-6 border border-gray-800 mb-6 border-glow">
-              <h3 className="text-lg font-bold text-white mb-4 text-shimmer">My Resume</h3>
-              <p className="text-gray-300 mb-4">
-                Download my comprehensive resume to learn more about my skills, experiences, and qualifications as a Full-stack Developer.
+            <div className="rounded-xl bg-card border border-border p-6 sm:p-8 space-y-4">
+              <p className="text-base text-foreground/90 leading-relaxed">
+                I’m a <span className="font-semibold text-foreground">Software Developer at Tekdi Technologies Pvt. Ltd.</span> in Pune, where I’ve spent 10+ months across an intensive full-stack internship and full-time engineering role delivering React, TypeScript, Node.js, and MongoDB applications.
               </p>
-              <ResumeComponent className="w-full md:w-auto" />
+              <p className="text-base text-muted-foreground leading-relaxed">
+                My B.Tech in Information Technology from Walchand Institute of Technology, Solapur (8.8 CGPA) grounded my fundamentals in data structures, databases, and systems thinking—while building products like SkillGap AI and Vaani taught me how to ship reliable, user-centric AI workflows under real constraints.
+              </p>
+
+              <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Curriculum Vitae</p>
+                  <p className="text-xs text-muted-foreground">
+                    Updated resume covering Tekdi experience, projects & certifications
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={onOpenResume}>
+                    <Eye className="h-3.5 w-3.5 mr-1.5" />
+                    Preview
+                  </Button>
+                  <Button size="sm" asChild>
+                    <a href={resumePdf} download={PROFILE.resumeFileName}>
+                      <Download className="h-3.5 w-3.5 mr-1.5" />
+                      Download
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {ENGINEERING_PRINCIPLES.map((principle) => (
+                <div
+                  key={principle.title}
+                  className="rounded-xl bg-card border border-border p-5"
+                >
+                  <h3 className="text-sm font-semibold text-foreground mb-2">
+                    {principle.title}
+                  </h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {principle.description}
+                  </p>
+                </div>
+              ))}
             </div>
           </motion.div>
-          
-          <motion.div 
-            className="md:w-1/2"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={{
-              ...variants,
-              visible: {
-                ...variants.visible,
-                transition: {
-                  duration: 0.6,
-                  delay: 0.2
-                }
-              }
-            }}
+
+          {/* Education */}
+          <motion.div
+            className="lg:col-span-5 space-y-4"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.4, delay: 0.1 }}
           >
-            <h2 className="text-3xl font-bold text-white mb-6 relative">
-              <span className="bg-primary-light h-1 w-12 absolute -top-3 left-0"></span>
-              Education
-            </h2>
-            
-            <div className="bg-background-card rounded-xl p-6 mb-6 border border-gray-800">
-              <div className="flex items-start">
-                <div className="bg-primary-DEFAULT/20 p-3 rounded-lg mr-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                    <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-                  </svg>
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">
+              <GraduationCap className="h-4 w-4 text-primary" />
+              <span>Academic Background</span>
+            </div>
+
+            {EDUCATION.map((edu) => (
+              <div
+                key={edu.degree}
+                className="rounded-xl bg-card border border-border p-6 hover:border-primary/40 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-foreground">
+                      {edu.degree}
+                    </h3>
+                    <p className="text-sm text-primary font-medium mt-0.5">
+                      {edu.institution}
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-md bg-secondary text-xs font-mono font-medium text-secondary-foreground shrink-0">
+                    {edu.score}
+                  </span>
                 </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white">B.Tech Information Technology</h3>
-                  <p className="text-primary-light">Walchand Institute of Technology, Solapur</p>
-                  <div className="mt-2 text-gray-400">CGPA: 8.8</div>
+                <div className="mt-4 pt-3 border-t border-border/70 flex items-center justify-between text-xs font-mono text-muted-foreground">
+                  <span>{edu.location}</span>
+                  <span>{edu.period}</span>
                 </div>
               </div>
-            </div>
-            
-            <div className="bg-background-card rounded-xl p-6 border border-gray-800">
-              <div className="flex items-start">
-                <div className="bg-primary-DEFAULT/20 p-3 rounded-lg mr-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white">HSC</h3>
-                  <p className="text-primary-light">Gram Vikas Vidyalaya</p>
-                  <div className="mt-2 text-gray-400">Percentage: 73.83%</div>
-                </div>
-              </div>
-            </div>
+            ))}
           </motion.div>
         </div>
       </div>

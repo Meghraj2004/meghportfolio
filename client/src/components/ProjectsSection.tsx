@@ -1,298 +1,252 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-
-interface Project {
-  title: string;
-  description: string;
-  role: string;
-  tags: Array<{
-    name: string;
-    color: string;
-    bgColor: string;
-  }>;
-  image: JSX.Element;
-  repoUrl: string;
-  demoUrl: string; // Added demoUrl field
-}
+import { ArrowUpRight, CheckCircle2, Github, Layers } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import ProjectPreview from '@/components/ProjectPreview';
+import SectionHeader from '@/components/SectionHeader';
+import {
+  PROJECT_CATEGORIES,
+  PROJECTS,
+  type ProjectCategory,
+  type ProjectItem,
+} from '@/data/portfolioData';
 
 const ProjectsSection: React.FC = () => {
-  const projects: Project[] = [
-    {
-      title: 'SkillGap AI',
-      description: 'An AI-driven skill development platform designed to identify and bridge organizational skill gaps with specialized dashboards for managers and employees. Features personalized learning paths and dynamic PDF certificates.',
-      role: 'Full Stack Developer - Integrated Google Gemini API for dynamic learning paths. Built UI with React, TypeScript, and TailwindCSS. Developed REST API with Express.js and MongoDB. Implemented Socket.io for real-time alerts.',
-      tags: [
-        { name: 'TypeScript', color: 'text-blue-500', bgColor: 'bg-blue-600/20' },
-        { name: 'React', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'Node.js', color: 'text-green-400', bgColor: 'bg-green-500/20' },
-        { name: 'MongoDB', color: 'text-green-500', bgColor: 'bg-green-600/20' },
-        { name: 'Gemini API', color: 'text-purple-400', bgColor: 'bg-purple-500/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>SkillGap AI Platform</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <circle cx="200" cy="200" r="40" fill="#3B82F6" />
-          <circle cx="400" cy="120" r="40" fill="#8B5CF6" />
-          <circle cx="600" cy="200" r="40" fill="#10B981" />
-          <path d="M 235 180 L 370 135 M 430 135 L 565 180" stroke="#6B7280" strokeWidth="3" strokeDasharray="5,5" />
-          <rect x="150" y="270" width="500" height="40" rx="5" fill="#374151" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Megharaj170804/SkillGap-AI',
-      demoUrl: 'https://skill-gap-ai-phi.vercel.app/'
-    },
-    {
-      title: 'Vaani – Multilingual Voice AI Platform',
-      description: 'A multilingual voice AI agent platform enabling real-time speech conversations in English, Hindi, and Marathi with automatic transcript capture, live session management, and post-call AI analysis.',
-      role: 'Full Stack Developer - Integrated Gemini Live API for low-latency voice interactions. Designed admin panel for creating custom personas. Implemented offline-first session persistence and downloadable conversation reports.',
-      tags: [
-        { name: 'React', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'Node.js', color: 'text-green-400', bgColor: 'bg-green-500/20' },
-        { name: 'Express.js', color: 'text-gray-400', bgColor: 'bg-gray-500/20' },
-        { name: 'Gemini API', color: 'text-purple-400', bgColor: 'bg-purple-500/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>Vaani Voice AI</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <rect x="375" y="120" width="50" height="100" rx="25" fill="#8B5CF6" />
-          <path d="M 330 170 Q 330 240 400 240 Q 470 240 470 170" stroke="#4B5563" strokeWidth="8" fill="none" />
-          <rect x="390" y="240" width="20" height="40" fill="#4B5563" />
-          <rect x="350" y="280" width="100" height="10" rx="5" fill="#4B5563" />
-          <rect x="250" y="150" width="10" height="40" rx="5" fill="#10B981" />
-          <rect x="280" y="130" width="10" height="80" rx="5" fill="#3B82F6" />
-          <rect x="510" y="130" width="10" height="80" rx="5" fill="#3B82F6" />
-          <rect x="540" y="150" width="10" height="40" rx="5" fill="#10B981" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Megharaj170804/Vaani-AI-Agent',
-      demoUrl: 'https://vaani-rho.vercel.app/'
-    },
-    {
-      title: 'StockEase Nexus Analytics',
-      description: 'A comprehensive inventory and sales management system with web and mobile applications for real-time business monitoring, featuring stock alerts, analytics visualization, and cross-platform support.',
-      role: 'Full Stack Developer - Built complete web dashboard using React and TypeScript with Firebase Firestore for real-time stock alerts. Integrated Firebase Authentication for secure, role-based access. Developed cross-platform mobile app using React Native for on-the-go inventory tracking. Implemented analytics visualization with Chart.js and responsive UI optimized for multiple devices.',
-      tags: [
-        { name: 'TypeScript', color: 'text-blue-500', bgColor: 'bg-blue-600/20' },
-        { name: 'React', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'Firebase', color: 'text-orange-400', bgColor: 'bg-orange-500/20' },
-        { name: 'React Native', color: 'text-cyan-400', bgColor: 'bg-cyan-500/20' },
-        { name: 'Chart.js', color: 'text-pink-400', bgColor: 'bg-pink-500/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>StockEase Nexus Analytics</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <rect x="150" y="100" width="500" height="40" rx="5" fill="#374151" />
-          <rect x="150" y="160" width="240" height="140" rx="5" fill="#4B5563" />
-          <rect x="410" y="160" width="240" height="140" rx="5" fill="#374151" />
-          <polyline points="170,250 200,220 230,240 260,200 290,210 320,180 350,200" 
-                    stroke="#10B981" strokeWidth="3" fill="none" />
-          <circle cx="450" cy="200" r="30" fill="#3B82F6" />
-          <circle cx="520" cy="200" r="30" fill="#EF4444" />
-          <circle cx="590" cy="200" r="30" fill="#F59E0B" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Meghraj2004/StockEase-Final-Version',
-      demoUrl: 'https://stockeasefi.netlify.app/'
-    },
-    {
-      title: 'EduPath Pro',
-      description: 'A personalized education and career guidance platform for students using Next.js and Firebase, with recommendation features based on interests, skills, and academic goals.',
-      role: 'Full Stack Developer - Developed complete platform using Next.js and Firebase. Implemented intelligent recommendation system based on student interests and goals. Integrated Firebase Authentication and Firestore for user profiles and dynamic data storage. Built modern, SEO-optimized interface with responsive design for mobile and desktop.',
-      tags: [
-        { name: 'Next.js', color: 'text-gray-300', bgColor: 'bg-gray-500/20' },
-        { name: 'Firebase', color: 'text-orange-400', bgColor: 'bg-orange-500/20' },
-        { name: 'Tailwind CSS', color: 'text-cyan-400', bgColor: 'bg-cyan-500/20' },
-        { name: 'TypeScript', color: 'text-blue-500', bgColor: 'bg-blue-600/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>EduPath Pro Platform</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <circle cx="250" cy="150" r="50" fill="#3B82F6" />
-          <circle cx="400" cy="150" r="50" fill="#10B981" />
-          <circle cx="550" cy="150" r="50" fill="#F59E0B" />
-          <rect x="150" y="240" width="500" height="60" rx="5" fill="#374151" />
-          <path d="M 250 150 L 400 150 M 400 150 L 550 150" stroke="#6B7280" strokeWidth="3" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Meghraj2004/edupath-pro-v3',
-      demoUrl: 'https://edupathpro.vercel.app/'
-    },
-    {
-      title: 'MessMate Smart Hub',
-      description: 'A comprehensive mess management system to streamline hostel and organization meal operations with smart QR attendance, automated menu planning, and digital payment tracking.',
-      role: 'Full Stack Developer - Developed complete mess management system with React, TypeScript, and Firebase. Integrated smart QR attendance system for automated tracking. Used Firebase Firestore for real-time data updates and authentication. Designed clean, responsive UI using Tailwind CSS with modular TypeScript architecture.',
-      tags: [
-        { name: 'React', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'TypeScript', color: 'text-blue-500', bgColor: 'bg-blue-600/20' },
-        { name: 'Firebase', color: 'text-orange-400', bgColor: 'bg-orange-500/20' },
-        { name: 'Tailwind CSS', color: 'text-cyan-400', bgColor: 'bg-cyan-500/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>MessMate Smart Hub</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <rect x="150" y="100" width="200" height="200" rx="5" fill="#374151" />
-          <rect x="180" y="130" width="140" height="140" fill="#000000" />
-          <rect x="190" y="140" width="30" height="30" fill="#FFFFFF" />
-          <rect x="230" y="140" width="30" height="30" fill="#FFFFFF" />
-          <rect x="270" y="140" width="30" height="30" fill="#FFFFFF" />
-          <rect x="380" y="100" width="270" height="200" rx="5" fill="#4B5563" />
-          <rect x="400" y="130" width="230" height="30" rx="5" fill="#6B7280" />
-          <rect x="400" y="180" width="230" height="30" rx="5" fill="#6B7280" />
-          <rect x="400" y="230" width="150" height="40" rx="5" fill="#10B981" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Meghraj2004/Mess-Mates-v4',
-      demoUrl: 'https://messmates.vercel.app/'
-    },
-    {
-      title: 'MensFyt',
-      description: 'Sponsored e-commerce platform specialized for men\'s fashion with personalized recommendations, dynamic filtering, and a secure checkout system.',
-      role: 'Full Stack Developer - Built complete e-commerce platform with React frontend and Node.js backend. Implemented responsive UI with React and Tailwind CSS. Designed RESTful APIs using Express.js for real-time inventory updates and user authentication. Created personalized recommendation system and dynamic product filtering.',
-      tags: [
-        { name: 'React', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'Node.js', color: 'text-green-400', bgColor: 'bg-green-500/20' },
-        { name: 'Express.js', color: 'text-gray-400', bgColor: 'bg-gray-500/20' },
-        { name: 'MySQL', color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-        { name: 'TailwindCSS', color: 'text-cyan-400', bgColor: 'bg-cyan-500/20' }
-      ],
-      image: (
-        <svg width="100%" height="100%" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" className="w-full h-full object-cover">
-          <title>MensFyt E-commerce Platform</title>
-          <rect width="800" height="400" fill="#1E1E1E" />
-          <rect x="100" y="50" width="600" height="300" rx="10" fill="#272727" />
-          <rect x="150" y="100" width="200" height="200" rx="5" fill="#374151" />
-          <rect x="380" y="100" width="270" height="40" rx="5" fill="#4B5563" />
-          <rect x="380" y="160" width="270" height="20" rx="5" fill="#6B7280" />
-          <rect x="380" y="200" width="270" height="20" rx="5" fill="#6B7280" />
-          <rect x="380" y="240" width="150" height="40" rx="5" fill="#1E40AF" />
-        </svg>
-      ),
-      repoUrl: 'https://github.com/Meghraj2004/mensfyt',
-      demoUrl: 'https://mensfyt.com/?srsltid=AfmBOooPgTyNZCdc-UlUGl2YSRbm5K_9KITJu28azFTudfp1Guf2TNZz'
-    }
-  ];
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
+  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2
-      }
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === 'All') {
+      return PROJECTS;
     }
-  };
-
-  const itemVariants = {
-    hidden: {
-      opacity: 0,
-      y: 30
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5
-      }
-    }
-  };
+    return PROJECTS.filter((project) => project.category === selectedCategory);
+  }, [selectedCategory]);
 
   return (
-    <section id="projects" className="py-20 bg-gradient-to-b from-background to-background-surface">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center"
-        >
-          <h2 className="text-4xl font-bold text-white mb-4 text-center relative inline-block">
-            <span className="absolute -bottom-2 left-0 w-full h-1 bg-primary-light rounded-full"></span>
-            Frontend Development Projects
-          </h2>
-          <p className="text-gray-400 mb-12 text-center max-w-2xl mx-auto mt-6">
-            As a frontend developer, I've created engaging user interfaces and interactive experiences for various applications. Here are some highlighted projects:
-          </p>
-        </motion.div>
+    <section id="projects" className="py-20 sm:py-24 bg-surface/50 border-b border-border/60">
+      <div className="section-shell">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+          <div className="[&>div]:mb-0">
+            <SectionHeader
+              index="03"
+              eyebrow="Selected Work"
+              title="Featured full-stack & AI projects"
+              description="Production web apps, real-time voice AI platforms, and cross-platform tools built with TypeScript, React, Node.js, and Gemini."
+            />
+          </div>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              className="project-card bg-background-surface rounded-xl overflow-hidden border border-gray-800 card-hover"
-              variants={itemVariants}
+          {/* Category Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-card border border-border self-start"
+          >
+            {PROJECT_CATEGORIES.map((category) => {
+              const isSelected = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  role="tab"
+                  aria-selected={isSelected}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredProjects.map((project, index) => (
+            <motion.article
+              key={project.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.35, delay: index * 0.05 }}
+              className="group rounded-xl bg-card border border-border overflow-hidden flex flex-col hover:border-primary/40 transition-colors"
             >
-              <div className="h-48 overflow-hidden img-zoom">
-                {project.image}
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-white mb-2 hover:text-primary-light transition-colors duration-300">{project.title}</h3>
-                <p className="text-gray-400 mb-4">
-                  {project.description}
-                </p>
+              <button
+                type="button"
+                onClick={() => setActiveProject(project)}
+                className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ProjectPreview type={project.previewType} title={project.title} />
+              </button>
 
-                <div className="mb-4 bg-background-card p-3 rounded-lg border-l-4 border-primary-light hover-lift">
-                  <p className="text-primary-light font-medium text-sm mb-1">MY ROLE</p>
-                  <p className="text-gray-300 text-sm">
-                    {project.role}
+              <div className="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-xs font-mono text-primary">{project.category}</span>
+                    <span className="text-xs font-mono text-muted-foreground">{project.period}</span>
+                  </div>
+
+                  <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">
+                    {project.tagline}
                   </p>
+
+                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+                    {project.description}
+                  </p>
+
+                  <div className="mt-4 rounded-lg bg-surface border border-border/80 p-3">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-primary mb-1">
+                      Engineering Role
+                    </div>
+                    <p className="text-xs text-foreground/85 leading-relaxed">
+                      {project.roleSummary}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tags.map((tag, tagIndex) => (
-                    <span
-                      key={tagIndex}
-                      className={`px-3 py-1 ${tag.bgColor} ${tag.color} rounded-full text-sm transition-all duration-300 hover:scale-110 hover:shadow-md cursor-default`}
+                <div className="mt-5 pt-4 border-t border-border/70 space-y-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 rounded bg-secondary text-[11px] font-mono text-secondary-foreground"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setActiveProject(project)}
+                      className="px-2.5 h-8 text-xs font-medium text-muted-foreground hover:text-foreground"
                     >
-                      {tag.name}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex justify-end gap-4">
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-pulse text-primary-light font-medium hover:underline inline-flex items-center group transition-all duration-300"
-                  >
-                    Live Demo
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </a>
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-pulse text-primary-light font-medium hover:underline inline-flex items-center group transition-all duration-300"
-                  >
-                    View Project
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1 transform group-hover:translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </a>
+                      <Layers className="h-3.5 w-3.5 mr-1.5" />
+                      Case Study
+                    </Button>
+
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" className="h-8 text-xs" asChild>
+                        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                          <Github className="h-3.5 w-3.5 mr-1.5" />
+                          Code
+                        </a>
+                      </Button>
+                      <Button size="sm" className="h-8 text-xs" asChild>
+                        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+                          Live Demo
+                          <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </motion.div>
+            </motion.article>
           ))}
-        </motion.div>
+        </div>
       </div>
+
+      {/* Project Case Study Modal */}
+      <Dialog
+        open={activeProject !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActiveProject(null);
+          }
+        }}
+      >
+        {activeProject && (
+          <DialogContent className="max-w-2xl bg-card border-border">
+            <DialogHeader>
+              <div className="flex items-center gap-2 text-xs font-mono text-primary mb-1">
+                <span>{activeProject.category}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-muted-foreground">{activeProject.period}</span>
+              </div>
+              <DialogTitle className="text-2xl font-bold text-foreground">
+                {activeProject.title}
+              </DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
+                {activeProject.tagline}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-5 mt-2">
+              <div className="rounded-lg overflow-hidden border border-border">
+                <ProjectPreview type={activeProject.previewType} title={activeProject.title} />
+              </div>
+
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
+                  Overview
+                </h4>
+                <p className="text-sm text-foreground/90 leading-relaxed">
+                  {activeProject.description}
+                </p>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
+                  Architecture & Implementation
+                </h4>
+                <ul className="space-y-2">
+                  {activeProject.architectureHighlights.map((highlight) => (
+                    <li
+                      key={highlight}
+                      className="flex items-start gap-2.5 text-sm text-foreground/85 leading-relaxed"
+                    >
+                      <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-2">
+                {activeProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2.5 py-1 rounded-md bg-secondary text-xs font-mono text-secondary-foreground"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div className="pt-4 border-t border-border flex flex-wrap justify-end gap-3">
+                <Button variant="outline" asChild>
+                  <a href={activeProject.repoUrl} target="_blank" rel="noopener noreferrer">
+                    <Github className="h-4 w-4 mr-2" />
+                    View Repository
+                  </a>
+                </Button>
+                <Button asChild>
+                  <a href={activeProject.demoUrl} target="_blank" rel="noopener noreferrer">
+                    Open Live Demo
+                    <ArrowUpRight className="h-4 w-4 ml-1.5" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 };
